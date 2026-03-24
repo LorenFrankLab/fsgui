@@ -1,7 +1,9 @@
 import multiprocessing as mp
 import fsgui.process
 import fsgui.node
-import fsgui.spikegadgets.trodesnetwork as trodesnetwork
+import trodesnetwork
+from trodesnetwork import trodes
+from trodesnetwork import socket
 import functools
 import operator
 import time
@@ -24,6 +26,8 @@ class StateScriptFunctionActionType(fsgui.node.NodeTypeObject):
                 'lockout_time': 0,
                 'functNum': 0,
                 'action_enabled': False,
+                'delay_enabled': False,
+                'reward_based_trigger_enabled': False,
             }
         )
 
@@ -93,6 +97,23 @@ class StateScriptFunctionActionType(fsgui.node.NodeTypeObject):
                 'live_editable': True,
                 'tooltip': 'Whether or not the action is enabled.',
             },
+            {
+                'label': 'delay',
+                'name':'delay_enabled',
+                'type':'boolean',
+                'live_editable':True,
+                'default':config['delay_enabled'],
+                'tooltip':'check for whether need delay after cetain event',
+
+            },
+            {
+                'label': 'reward_based_trigger',
+                'name':'reward_based_trigger_enabled',
+                'type':'boolean',
+                'live_editable':True,
+                'default':config['reward_based_trigger_enabled'],
+                'tooltip':'if set true, laser will be triggered only when agent is rewarded',
+            }
         ]
 
     def build(self, config, address_map):

@@ -9,7 +9,7 @@ class UnidirectionalChannelSender:
             self._sock.bind(location)
             self._location = location
         else:
-            self._sock.bind_to_random_port('tcp://0.0.0.0')
+            self._sock.bind_to_random_port('tcp://127.0.0.1')
             self._location = self._sock.get_string(zmq.LAST_ENDPOINT)
 
     def send(self, data):

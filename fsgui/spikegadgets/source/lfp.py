@@ -2,8 +2,9 @@ import multiprocessing as mp
 import fsgui.process
 import fsgui.node
 import fsgui.network
-import fsgui.spikegadgets.trodes
-import fsgui.spikegadgets.trodesnetwork as trodesnetwork
+import trodesnetwork
+from trodesnetwork import trodes
+from trodesnetwork import socket
 import json
 import time
 
@@ -59,7 +60,7 @@ class LFPDataType(fsgui.node.NodeTypeObject):
             data['receive_none_counter'] = 0
 
         def workload(connection, publisher, reporter, data):
-            lfp_data = data['lfp_sub'].receive(timeout=50)
+            lfp_data = data['lfp_sub'].receive()
             if lfp_data is None:
                 data['receive_none_counter'] += 1
                 if data['receive_none_counter'] > 40 and data['receive_none_counter'] % 40 == 0:
