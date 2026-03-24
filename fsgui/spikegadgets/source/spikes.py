@@ -2,8 +2,9 @@ import multiprocessing as mp
 import fsgui.process
 import fsgui.node
 import fsgui.network
-import fsgui.spikegadgets.trodes
-import fsgui.spikegadgets.trodesnetwork as trodesnetwork
+import trodesnetwork
+from trodesnetwork import trodes
+from trodesnetwork import socket
 import logging
 import json
 import numpy as np
@@ -77,7 +78,7 @@ class SpikesDataType(fsgui.node.NodeTypeObject):
                     msg_varname, msg_value = msg_data
                     config[msg_varname] = msg_value
 
-            spikes_data = data['spikes_sub'].receive(timeout=50)
+            spikes_data = data['spikes_sub'].receive()
             if spikes_data is not None:
                 spikes_data['samples'] = (np.array(spikes_data['samples']) * config['voltage_scaling_factor']).tolist()
                 publisher.send(spikes_data)

@@ -1,7 +1,9 @@
 import multiprocessing as mp
 import fsgui.process
 import fsgui.node
-import fsgui.spikegadgets.trodesnetwork as trodesnetwork
+import trodesnetwork
+from trodesnetwork import trodes
+from trodesnetwork import socket
 import functools
 import operator
 import time
@@ -24,7 +26,8 @@ class StateScriptFunctionActionType(fsgui.node.NodeTypeObject):
                 'lockout_time': 0,
                 'functNum': 0,
                 'action_enabled': False,
-                'delay_flag': False,
+                'delay_enabled': False,
+                'reward_based_trigger_enabled': False,
             }
         )
 
@@ -35,7 +38,6 @@ class StateScriptFunctionActionType(fsgui.node.NodeTypeObject):
             {
                 'type': 'checkbox',
                 'label': 'enabled',
-                'name': 'enabled',
                 'checked': 'start',
                 'unchecked': 'stop',
             }
@@ -96,13 +98,22 @@ class StateScriptFunctionActionType(fsgui.node.NodeTypeObject):
                 'tooltip': 'Whether or not the action is enabled.',
             },
             {
-                'label': 'Delay',
-                'name': 'delay_flag',
-                'type': 'boolean',
-                'default': config['delay_flag'],
-                'live_editable': True,
-                'tooltip': 'Whether or not the action is 300ms~500ms delayed.',
+                'label': 'delay',
+                'name':'delay_enabled',
+                'type':'boolean',
+                'live_editable':True,
+                'default':config['delay_enabled'],
+                'tooltip':'check for whether need delay after cetain event',
+
             },
+            {
+                'label': 'reward_based_trigger',
+                'name':'reward_based_trigger_enabled',
+                'type':'boolean',
+                'live_editable':True,
+                'default':config['reward_based_trigger_enabled'],
+                'tooltip':'if set true, laser will be triggered only when agent is rewarded',
+            }
         ]
 
     def build(self, config, address_map):
@@ -114,5 +125,4 @@ class StateScriptFunctionActionType(fsgui.node.NodeTypeObject):
             on_funct_num=config['functNum'],
             action_enabled=config['action_enabled'],
             off_when_false=False,
-            delay_flag = config['delay_flag'],
         )
