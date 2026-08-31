@@ -1,0 +1,38 @@
+nodes:
+- type_id: trodes-camera-data-type
+  instance_id: cb37189e-bc24-11f0-91ca-a0369f6f691e
+  nickname: Trodes Camera
+- type_id: geometry-filter-type
+  instance_id: d21a00a4-bc24-11f0-91ca-a0369f6f691e
+  nickname: Geometry filter
+  source_id: null
+  trackgeometry:
+    filename: /home/xulu/Xulu/Behavior/Geometry/for_sleepbox_recording.trackgeometry
+    zone_id: 2
+  cameraWidth: 1000
+  cameraHeight: 995
+- type_id: trodes-digital-pulse-action-type
+  instance_id: d896866e-bc24-11f0-91ca-a0369f6f691e
+  nickname: Digital Pulsetrain
+  trigger_id:
+    id: d5b04c5a-bc24-11f0-91ca-a0369f6f691e
+    data:
+      label: Geometry filter
+      type: filter
+      value: d21a00a4-bc24-11f0-91ca-a0369f6f691e
+    children: []
+  condition_id: null
+  pulseLength: 1
+  nPulses: 1
+  preDelay: 0
+  sequencePeriod: 100
+  nOutputTrains: 1
+  trainInterval: 1000
+  primaryBit: 1
+  lockout_time: 0
+  functNum: 0
+  action_enabled: true
+  off_when_false: false
+  delay_enabled: true
+  reward_based_trigger_enabled: false
+  ifdelay_reset: False

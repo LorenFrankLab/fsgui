@@ -1,9 +1,10 @@
 import multiprocessing as mp
 import fsgui.process
 import fsgui.node
-import fsgui.spikegadgets.trodes
 import logging
-import fsgui.spikegadgets.trodesnetwork as trodesnetwork
+import trodesnetwork
+from trodesnetwork import trodes
+from trodesnetwork import socket
 import fsgui.network
 import time
 import numpy as np
@@ -72,7 +73,7 @@ class LinearizedBinnedCameraType(fsgui.node.NodeTypeObject):
             data['receive_none_counter'] = 0
 
         def workload(connection, publisher, reporter, data):
-            camera_data = data['camera_sub'].receive(timeout=50)
+            camera_data = data['camera_sub'].receive()
             if camera_data is None:
                 data['receive_none_counter'] += 1
                 if data['receive_none_counter'] > 40 and data['receive_none_counter'] % 40 == 0:
