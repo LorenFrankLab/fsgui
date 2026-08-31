@@ -1,12 +1,15 @@
 import multiprocessing as mp
 import fsgui.process
 import fsgui.node
-import fsgui.spikegadgets.trodesnetwork as trodesnetwork
+import trodesnetwork
+import trodesnetwork
+from trodesnetwork import trodes
+from trodesnetwork import socket
 import fsgui.spikegadgets.action.shortcut
 import functools
 import operator
 import time
-
+import threading
 class DigitalPulseWaveActionType(fsgui.node.NodeTypeObject):
     def __init__(self, type_id, network_location):
         super().__init__(
@@ -35,12 +38,44 @@ class DigitalPulseWaveActionType(fsgui.node.NodeTypeObject):
                 'functNum': 0,
                 'action_enabled': False,
                 'off_when_false': False,
-                'delay_flag': False,
+                'delay_enabled': False,
+                'reward_based_trigger_enabled': False,
             }
         )
 
         self.network_location = network_location
 
+    def get_gui_config(self):
+        return [
+            {
+                'type': 'checkbox',
+                'name': 'action_enabled',
+                'label': 'enabled',
+                'checked': 'start',
+                'unchecked': 'stop',
+            },
+            {
+                'type': 'checkbox',
+                'name': 'delay_enabled',
+                'label': 'delay',
+                'checked': True,
+                'unchecked': False,
+            },
+            {
+                'type': 'checkbox',
+                'name': 'reward_based_trigger_enabled',
+                'label': 'reward_based_trigger',
+                'checked': True,
+                'unchecked': False,
+            },
+            {
+                'type': 'checkbox',
+                'name': 'off_when_false',
+                'label': 'Turn off when false',
+                'checked': True,
+                'unchecked': False,
+            },
+        ]
     def write_template(self, config = None):
         if config is None:
             config = self.default()
@@ -181,41 +216,79 @@ class DigitalPulseWaveActionType(fsgui.node.NodeTypeObject):
                 'tooltip': 'Whether or not the stimulation is shut off when false.',
             },
             {
-                'label': 'Delay',
-                'name': 'delay_flag',
-                'type': 'boolean',
-                'default': config['delay_flag'],
-                'live_editable': True,
-                'tooltip': 'Whether or not the action is 300ms~500ms delayed.',
+                'label': 'delay',
+                'name':'delay_enabled',
+                'type':'boolean',
+                'live_editable':True,
+                'default':config['delay_enabled'],
+                'tooltip':'check for whether need delay after cetain event',
+
+            },
+            {
+                'label': 'reward_based_trigger',
+                'name':'reward_based_trigger_enabled',
+                'type':'boolean',
+                'live_editable':True,
+                'default':config['reward_based_trigger_enabled'],
+                'tooltip':'if set true, laser will be triggered only when agent is rewarded',
             },
         ]
     
     def build(self, config, address_map):
-        # send the script
-        consumer = trodesnetwork.ServiceConsumer('statescript.service', server_address = f'{self.network_location.address}:{self.network_location.port}')
-        consumer.request({
-            'command': fsgui.spikegadgets.action.generate_statescript(
-                function_num=config['functNum'],
-                pre_delay=config['preDelay'],
-                n_pulses=config['nPulses'],
-                n_trains=config['nOutputTrains'],
-                train_interval=config['trainInterval'],
-                sequence_period=config['sequencePeriod'],
-                primary_stim_pin=config['primaryBit'],
-                pulse_length=config['pulseLength'],
-                delay_flag = config['delay_flag'],
-            ),
-        })
+    # send the script
+    # consumer = trodesnetwork.ServiceConsumer('statescript.service', server_address=f'{self.network_location.address}:{self.network_location.port}')
+    # consumer.request({...})
+
+        sscClient = trodesnetwork.StateScriptClient(
+            server_address=f'{self.network_location.address}:{self.network_location.port}'
+        )
+
+    # Start the thread that monitors incoming messages. You only need to do this if you want to monitor the messages. 
+    # Commands will work without it
+    # sscClient.open()
+
+    # Send a statescript command
+        sscClient.send(fsgui.spikegadgets.action.generate_statescript(
+            function_num=config['functNum'],
+            pre_delay=config['preDelay'],
+            n_pulses=config['nPulses'],
+            n_trains=config['nOutputTrains'],
+            train_interval=config['trainInterval'],
+            sequence_period=config['sequencePeriod'],
+            primary_stim_pin=config['primaryBit'],
+            pulse_length=config['pulseLength'],
+            delay_enabled=config['delay_enabled'],
+            reward_based_trigger_enabled=config['reward_based_trigger_enabled']
+        ))
 
         return fsgui.spikegadgets.action.build_shortcut_command(
             pipe_map=address_map,
             filter_tree=config['trigger_id'],
             network_location=self.network_location,
             lockout_time=config['lockout_time'],
+            n_trains=config['nOutputTrains'],
             on_funct_num=config['functNum'],
             action_enabled=config['action_enabled'],
             off_when_false=config['off_when_false'],
-            delay_flag=config['delay_flag'],
             off_funct_num=config['functNum'] + 1,
             condition_tree=config['condition_id'],
+            delay_enabled=config['delay_enabled'],
+            reward_based_trigger_enabled=config['reward_based_trigger_enabled']
         )
+        
+                # send the script
+#        consumer = trodesnetwork.ServiceConsumer('statescript.service', server_address = #f'{self.network_location.address}:{self.network_location.port}')
+#        consumer.request({
+#            'command': fsgui.spikegadgets.action.generate_statescript(
+#                function_num=config['functNum'],
+#                pre_delay=config['preDelay'],
+#                n_pulses=config['nPulses'],
+#                n_trains=config['nOutputTrains'],
+#                train_interval=config['trainInterval'],
+#                sequence_period=config['sequencePeriod'],
+#                primary_stim_pin=config['primaryBit'],
+#                pulse_length=config['pulseLength'],
+#                delay_enabled=config['delay_enabled'],
+#                reward_based_trigger_enabled=config['reward_based_trigger_enabled']
+#            ),
+#        })

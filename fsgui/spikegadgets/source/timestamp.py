@@ -1,12 +1,13 @@
 import multiprocessing as mp
 import fsgui.process
 import fsgui.node
-import fsgui.spikegadgets.trodes
 import logging
 import json
 import time
 import fsgui.network
-import fsgui.spikegadgets.trodesnetwork as trodesnetwork
+import trodesnetwork
+from trodesnetwork import trodes
+from trodesnetwork import socket
 
 class TimestampDataType(fsgui.node.NodeTypeObject):
     def __init__(self, type_id, network_location):
@@ -59,7 +60,7 @@ class TimestampDataType(fsgui.node.NodeTypeObject):
             data['sub'] = trodesnetwork.SourceSubscriber('source.lfp', server_address = f'{self.network_location.address}:{self.network_location.port}')
 
         def workload(connection, publisher, reporter, data):
-            timestamp_data = data['sub'].receive(timeout=50)
+            timestamp_data = data['sub'].receive()
             if timestamp_data is not None:
                 hardware_ts = timestamp_data['localTimestamp']
                 publisher.send(hardware_ts)
